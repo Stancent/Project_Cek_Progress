@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cek Gula Challenge — 7 Hari</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0d1b2a;--navy2:#162435;
+  --teal:#0aa891;--teal-l:#12c9ad;--teal-p:#e0f7f4;--teal-m:#9ae5da;
+  --amber:#f5a623;--amber-p:#fff8ed;--amber-m:#ffd07a;
+  --rose:#f06292;--rose-p:#fce4ec;
+  --purple:#7c6bea;--purple-p:#ede8fd;
+  --green:#43c59e;--green-p:#e8faf4;
+  --cream:#faf8f4;--cream-d:#f0ece3;--white:#ffffff;
+  --t1:#0d1b2a;--t2:#4a5568;--t3:#8a9aaa;
+  --bdr:rgba(13,27,42,0.09);--bdr-m:rgba(13,27,42,0.15);
+  --rsm:12px;--rmd:16px;--rlg:20px;--rxl:28px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;-webkit-tap-highlight-color:transparent;}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--t1);min-height:100vh;overflow-x:hidden;}
+
+.bg-wrap{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+.bg-blob{position:absolute;border-radius:50%;filter:blur(80px);opacity:0.12;}
+.b1{width:600px;height:600px;background:#0aa891;top:-150px;right:-150px;animation:dr1 18s ease-in-out infinite;}
+.b2{width:450px;height:450px;background:#f5a623;bottom:5%;left:-100px;animation:dr2 22s ease-in-out infinite;}
+.b3{width:350px;height:350px;background:#7c6bea;top:38%;right:5%;animation:dr3 16s ease-in-out infinite;}
+@keyframes dr1{0%,100%{transform:translate(0,0);}50%{transform:translate(-30px,40px);}}
+@keyframes dr2{0%,100%{transform:translate(0,0);}50%{transform:translate(40px,-30px);}}
+@keyframes dr3{0%,100%{transform:translate(0,0);}50%{transform:translate(-20px,20px);}}
+
+.wrap{position:relative;z-index:1;max-width:700px;margin:0 auto;padding:0 18px 100px;}
+
+.hero{padding:52px 0 28px;text-align:center;}
+.hero-pill{display:inline-flex;align-items:center;gap:7px;background:var(--white);border:1px solid var(--bdr-m);padding:7px 16px;border-radius:100px;font-size:12px;font-weight:500;color:var(--t2);margin-bottom:22px;box-shadow:0 2px 8px rgba(13,27,42,0.06);}
+.hero-dot{width:7px;height:7px;border-radius:50%;background:var(--teal);animation:blink 2s ease-in-out infinite;}
+@keyframes blink{0%,100%{opacity:1;transform:scale(1);}50%{opacity:0.4;transform:scale(0.7);}}
+.hero h1{font-family:'Fraunces',serif;font-size:clamp(36px,7vw,58px);font-weight:700;line-height:1.05;margin-bottom:14px;}
+.hero h1 em{font-style:italic;color:var(--teal);}
+.hero-sub{font-size:15px;color:var(--t2);line-height:1.65;max-width:460px;margin:0 auto 28px;}
+
+.week-card{background:var(--navy);border-radius:var(--rxl);padding:22px 24px 20px;margin-bottom:18px;position:relative;overflow:hidden;}
+.week-card::before{content:'';position:absolute;top:-40px;right:-40px;width:200px;height:200px;border-radius:50%;background:rgba(10,168,145,0.1);pointer-events:none;}
+.week-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:18px;}
+.wk-heading{font-family:'Fraunces',serif;font-size:22px;font-weight:600;color:white;line-height:1.2;}
+.wk-sub{font-size:12px;color:rgba(255,255,255,0.4);margin-top:3px;}
+.wk-num{font-family:'Fraunces',serif;font-size:28px;font-weight:700;color:var(--teal-l);line-height:1;}
+.wk-numlabel{font-size:11px;color:rgba(255,255,255,0.35);margin-top:2px;text-align:right;}
+
+.day-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;}
+.day-btn{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 4px 9px;border-radius:var(--rsm);cursor:pointer;transition:all 0.2s;border:none;background:rgba(255,255,255,0.06);color:rgba(255,255,255,0.55);}
+.day-btn:hover{background:rgba(255,255,255,0.12);}
+.day-btn.active{background:var(--teal);color:white;transform:scale(1.05);}
+.day-btn.full{background:rgba(10,168,145,0.22);color:var(--teal-l);}
+.day-btn.partial{background:rgba(255,255,255,0.09);color:rgba(255,255,255,0.7);}
+.day-abbr{font-size:9px;font-weight:500;letter-spacing:0.06em;text-transform:uppercase;opacity:0.65;}
+.day-big{font-family:'Fraunces',serif;font-size:17px;font-weight:600;line-height:1;}
+.day-mbar{width:28px;height:3px;border-radius:2px;background:rgba(255,255,255,0.1);overflow:hidden;}
+.day-mfill{height:100%;border-radius:2px;background:var(--teal-l);transition:width 0.4s ease;}
+
+.today-card{background:white;border:1px solid var(--bdr);border-radius:var(--rxl);padding:22px 24px;margin-bottom:16px;box-shadow:0 2px 12px rgba(13,27,42,0.06);}
+.tc-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px;}
+.tc-label{font-size:12px;color:var(--t3);font-weight:500;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:4px;}
+.tc-title{font-family:'Fraunces',serif;font-size:20px;font-weight:600;line-height:1.2;}
+.tc-tagline{font-size:13px;color:var(--t2);margin-top:3px;font-style:italic;}
+.ring-wrap{position:relative;width:58px;height:58px;}
+.ring-svg{width:58px;height:58px;transform:rotate(-90deg);}
+.ring-bg{fill:none;stroke:var(--cream-d);stroke-width:5;}
+.ring-fg{fill:none;stroke:var(--teal);stroke-width:5;stroke-linecap:round;transition:stroke-dashoffset 0.5s cubic-bezier(0.4,0,0.2,1);}
+.ring-num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Fraunces',serif;font-size:14px;font-weight:700;color:var(--t1);}
+.bar-row{display:flex;align-items:center;gap:10px;}
+.bar-track{flex:1;height:8px;background:var(--cream-d);border-radius:100px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:100px;background:linear-gradient(90deg,var(--teal),var(--teal-l));transition:width 0.5s cubic-bezier(0.4,0,0.2,1);}
+.bar-pct{font-size:13px;font-weight:500;color:var(--teal);min-width:36px;text-align:right;}
+
+.motive{border-radius:var(--rlg);padding:18px 20px;margin-bottom:16px;border:1px solid transparent;position:relative;overflow:hidden;}
+.motive::before{content:'"';position:absolute;top:-14px;left:10px;font-family:'Fraunces',serif;font-size:90px;opacity:0.1;line-height:1;pointer-events:none;}
+.motive-tag{font-size:11px;font-weight:500;letter-spacing:0.07em;text-transform:uppercase;opacity:0.65;margin-bottom:6px;}
+.motive-q{font-family:'Fraunces',serif;font-size:16px;font-weight:600;line-height:1.45;margin-bottom:5px;}
+.motive-s{font-size:12px;opacity:0.68;line-height:1.5;}
+
+.sec-row{display:flex;align-items:center;gap:10px;margin-bottom:11px;margin-top:6px;}
+.sec-ico{width:30px;height:30px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.sec-ttl{font-size:12px;font-weight:500;color:var(--t3);text-transform:uppercase;letter-spacing:0.07em;}
+.sec-bdg{margin-left:auto;font-size:11px;padding:3px 10px;border-radius:100px;font-weight:500;}
+
+.tasks-box{background:white;border:1px solid var(--bdr);border-radius:var(--rlg);overflow:hidden;box-shadow:0 2px 10px rgba(13,27,42,0.05);margin-bottom:14px;}
+.task-r{display:flex;align-items:flex-start;gap:14px;padding:15px 18px;border-bottom:1px solid var(--bdr);cursor:pointer;transition:background 0.15s;user-select:none;}
+.task-r:last-child{border-bottom:none;}
+.task-r:hover{background:var(--cream);}
+.task-r.done{background:#f7fffe;}
+.task-r.done:hover{background:#edfbf8;}
+
+.tcb{width:22px;height:22px;border-radius:7px;border:1.8px solid var(--bdr-m);flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;transition:all 0.22s cubic-bezier(0.34,1.56,0.64,1);}
+.tcb.ct{border-color:var(--teal);background:var(--teal);transform:scale(1.08);}
+.tcb.ca{border-color:var(--amber);background:var(--amber);transform:scale(1.08);}
+.ck{opacity:0;transition:opacity 0.1s 0.08s;}
+.tcb.ct .ck,.tcb.ca .ck{opacity:1;}
+
+.task-body{flex:1;min-width:0;}
+.task-nm{font-size:14px;font-weight:500;line-height:1.4;margin-bottom:2px;transition:color 0.2s;}
+.task-r.done .task-nm{color:var(--t3);text-decoration:line-through;text-decoration-color:var(--teal);}
+.task-ht{font-size:12px;color:var(--t3);line-height:1.4;}
+.task-r.done .task-ht{color:#c5d0d8;}
+.task-xp{font-size:11px;font-weight:500;padding:2px 8px;border-radius:100px;background:var(--teal-p);color:var(--teal);margin-left:auto;flex-shrink:0;align-self:flex-start;margin-top:2px;}
+.task-r.done .task-xp{opacity:0.35;}
+
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px;}
+.stat-b{background:white;border:1px solid var(--bdr);border-radius:var(--rlg);padding:16px 14px;box-shadow:0 2px 8px rgba(13,27,42,0.04);text-align:center;}
+.sv{font-family:'Fraunces',serif;font-size:26px;font-weight:700;line-height:1;margin-bottom:3px;}
+.sl{font-size:11px;color:var(--t3);font-weight:500;}
+.ss{font-size:10px;color:var(--t3);margin-top:2px;}
+
+.heat-card{background:white;border:1px solid var(--bdr);border-radius:var(--rlg);padding:20px 22px;margin-bottom:16px;box-shadow:0 2px 10px rgba(13,27,42,0.04);}
+.heat-t{font-family:'Fraunces',serif;font-size:16px;font-weight:600;margin-bottom:14px;}
+.heat-g{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:10px;}
+.hc{aspect-ratio:1;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:all 0.3s;cursor:pointer;}
+.hc:hover{transform:scale(1.06);}
+.hc0{background:var(--cream-d);}
+.hc1{background:#c5ede7;color:#0a6b5e;}
+.hc2{background:#7dd6cb;color:#064f47;}
+.hc3{background:#2bbfb0;color:white;}
+.hc4{background:var(--teal);color:white;}
+.hcd{font-size:9px;font-weight:500;opacity:0.65;letter-spacing:0.04em;text-transform:uppercase;}
+.hcn{font-family:'Fraunces',serif;font-size:15px;font-weight:600;line-height:1;}
+.hl{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--t3);}
+.hld{display:flex;gap:3px;}
+.hldot{width:13px;height:13px;border-radius:3px;}
+
+.badge-wrap{margin-bottom:16px;display:none;}
+.badge-wrap.on{display:block;animation:pop 0.5s cubic-bezier(0.34,1.56,0.64,1) forwards;}
+@keyframes pop{from{opacity:0;transform:scale(0.85) translateY(20px);}to{opacity:1;transform:scale(1) translateY(0);}}
+.badge-in{background:var(--navy);border-radius:var(--rxl);padding:28px 24px;text-align:center;position:relative;overflow:hidden;}
+.badge-in::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(10,168,145,0.16) 0%,transparent 70%);pointer-events:none;}
+.badge-ring{width:72px;height:72px;border-radius:50%;background:rgba(10,168,145,0.16);border:1px solid rgba(10,168,145,0.3);margin:0 auto 14px;display:flex;align-items:center;justify-content:center;}
+.badge-ttl{font-family:'Fraunces',serif;font-size:20px;font-weight:700;color:white;margin-bottom:8px;}
+.badge-msg{font-size:13px;color:rgba(255,255,255,0.5);line-height:1.6;}
+.badge-stars{font-size:18px;margin-bottom:12px;letter-spacing:4px;}
+
+.extras-box{background:white;border:1px solid var(--bdr);border-radius:var(--rlg);overflow:hidden;box-shadow:0 2px 10px rgba(13,27,42,0.04);margin-bottom:14px;}
+.extras-hd{padding:14px 18px 12px;border-bottom:1px solid var(--bdr);background:var(--amber-p);}
+.extras-ht{font-size:13px;font-weight:500;color:#7a4f00;}
+.extras-hs{font-size:11px;color:#b07a30;margin-top:2px;}
+
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(90px);background:var(--navy);color:white;padding:12px 22px;border-radius:100px;font-size:13px;font-weight:500;z-index:999;transition:transform 0.4s cubic-bezier(0.34,1.56,0.64,1);white-space:nowrap;box-shadow:0 8px 32px rgba(13,27,42,0.25);max-width:90vw;text-align:center;}
+.toast.up{transform:translateX(-50%) translateY(0);}
+
+.foot{text-align:center;padding-top:24px;}
+.reset-b{background:none;border:1px solid var(--bdr-m);border-radius:100px;padding:10px 22px;font-size:12px;color:var(--t3);cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.2s;}
+.reset-b:hover{color:#e53e3e;border-color:#e53e3e;}
+.credit{font-size:11px;color:var(--t3);margin-top:16px;line-height:1.8;}
+.credit strong{color:var(--t2);font-weight:500;}
+
+@media(max-width:480px){
+  .hero h1{font-size:36px;}
+  .day-big{font-size:15px;}
+}
+</style>
+</head>
+<body>
+<div class="bg-wrap">
+  <div class="bg-blob b1"></div>
+  <div class="bg-blob b2"></div>
+  <div class="bg-blob b3"></div>
+</div>
+<div class="toast" id="toast"></div>
+<div class="wrap">
+
+<div class="hero">
+  <div class="hero-pill"><span class="hero-dot"></span>Challenge aktif &middot; 7 hari</div>
+  <h1>Cek Gula<br><em>Challenge</em></h1>
+  <p class="hero-sub">7 hari, 7 misi harian, satu tujuan: kebiasaan sehat yang benar-benar nempel. Mulai dari hal paling kecil, mulai hari ini.</p>
+</div>
+
+<div class="week-card">
+  <div class="week-top">
+    <div>
+      <div class="wk-heading">Minggu Pertama</div>
+      <div class="wk-sub">Pilih hari untuk lihat misi</div>
+    </div>
+    <div>
+      <div class="wk-num" id="wk-total">0</div>
+      <div class="wk-numlabel">misi selesai</div>
+    </div>
+  </div>
+  <div class="day-grid" id="day-grid"></div>
+</div>
+
+<div class="today-card">
+  <div class="tc-top">
+    <div>
+      <div class="tc-label" id="tc-label">Hari 1 &middot; Senin</div>
+      <div class="tc-title" id="tc-title">Hari Pertama</div>
+      <div class="tc-tagline" id="tc-tagline">Langkah pertama selalu yang terberat</div>
+    </div>
+    <div class="ring-wrap">
+      <svg class="ring-svg" viewBox="0 0 58 58">
+        <circle class="ring-bg" cx="29" cy="29" r="23"/>
+        <circle class="ring-fg" id="ring-fg" cx="29" cy="29" r="23" stroke-dasharray="144.5" stroke-dashoffset="144.5"/>
+      </svg>
+      <div class="ring-num" id="ring-num">0</div>
+    </div>
+  </div>
+  <div class="bar-row">
+    <div class="bar-track"><div class="bar-fill" id="bar-fill" style="width:0%"></div></div>
+    <div class="bar-pct" id="bar-pct">0%</div>
+  </div>
+</div>
+
+<div class="motive" id="motive">
+  <div class="motive-tag" id="mot-tag">Motivasi Hari 1</div>
+  <div class="motive-q" id="mot-q"></div>
+  <div class="motive-s" id="mot-s"></div>
+</div>
+
+<div class="badge-wrap" id="badge-wrap">
+  <div class="badge-in">
+    <div class="badge-stars" id="bdg-stars">&#9733;</div>
+    <div class="badge-ring">
+      <svg width="34" height="34" viewBox="0 0 34 34" fill="none">
+        <polyline points="7,17 13,24 27,10" fill="none" stroke="#0aa891" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div class="badge-ttl" id="bdg-ttl">Selesai!</div>
+    <div class="badge-msg" id="bdg-msg">Luar biasa!</div>
+  </div>
+</div>
+
+<div class="sec-row">
+  <div class="sec-ico" style="background:var(--teal-p)">
+    <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M3 8a5 5 0 1 1 10 0A5 5 0 0 1 3 8z" stroke="#0aa891" stroke-width="1.5"/><path d="M5.5 8l2 2 3-3" stroke="#0aa891" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+  <span class="sec-ttl">Misi Harian</span>
+  <span class="sec-bdg" id="daily-bdg" style="background:var(--teal-p);color:var(--teal)">0 / 7</span>
+</div>
+<div class="tasks-box" id="daily-box"></div>
+
+<div class="sec-row" style="margin-top:8px">
+  <div class="sec-ico" style="background:var(--amber-p)">
+    <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><polygon points="8,2 10,6 14,6.5 11,9.5 11.8,14 8,11.8 4.2,14 5,9.5 2,6.5 6,6" stroke="#f5a623" stroke-width="1.4" fill="none" stroke-linejoin="round"/></svg>
+  </div>
+  <span class="sec-ttl">Tantangan Ekstra</span>
+  <span class="sec-bdg" id="bonus-bdg" style="background:var(--amber-p);color:#b07a00">0 / 5</span>
+</div>
+<div class="extras-box">
+  <div class="extras-hd">
+    <div class="extras-ht">Bonus Challenge &mdash; Satu Minggu</div>
+    <div class="extras-hs">Nggak harus hari ini. Selesaikan kapan aja dalam 7 hari!</div>
+  </div>
+  <div id="bonus-box"></div>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-b">
+    <div class="sv" id="s-str" style="color:var(--teal)">0</div>
+    <div class="sl">Hari Streak</div>
+    <div class="ss" id="s-strsub">Mulai hari ini</div>
+  </div>
+  <div class="stat-b">
+    <div class="sv" id="s-tot" style="color:var(--purple)">0</div>
+    <div class="sl">Total Misi</div>
+    <div class="ss">dari 84 misi</div>
+  </div>
+  <div class="stat-b">
+    <div class="sv" id="s-best" style="color:var(--amber)">0</div>
+    <div class="sl">Hari Terbaik</div>
+    <div class="ss" id="s-bestsub">Belum ada</div>
+  </div>
+</div>
+
+<div class="heat-card">
+  <div class="heat-t">Peta Progress Minggu Ini</div>
+  <div class="heat-g" id="heatmap"></div>
+  <div class="hl">
+    <span>Kosong</span>
+    <div class="hld">
+      <div class="hldot" style="background:var(--cream-d)"></div>
+      <div class="hldot" style="background:#c5ede7"></div>
+      <div class="hldot" style="background:#7dd6cb"></div>
+      <div class="hldot" style="background:#2bbfb0"></div>
+      <div class="hldot" style="background:var(--teal)"></div>
+    </div>
+    <span>Penuh</span>
+  </div>
+</div>
+
+<div class="foot">
+  <button class="reset-b" onclick="doReset()">Hapus semua data &amp; mulai ulang</button>
+  <div class="credit">
+    <strong>Cek Gula Challenge</strong><br>
+    E-Komik Kesehatan Remaja &middot; SMPN 13 Bandung<br>
+    Nabila Khairunnisa Anshori &middot; Promosi Kesehatan &middot; Poltekkes Kemenkes Bandung
+  </div>
+</div>
+
+</div>
+<script>
+var DS=['Sen','Sel','Rab','Kam','Jum','Sab','Min'];
+var DF=['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu'];
+
+var DAYINFO=[
+  {title:'Hari Pertama',tagline:'Semua perubahan besar dimulai dari satu langkah kecil.',mq:'Kamu nggak harus langsung sempurna. Yang penting mulai.',ms:'Hari pertama selalu terasa berat. Tapi kamu udah di sini &mdash; itu udah luar biasa.',mbg:'var(--teal-p)',mbc:'rgba(10,168,145,0.2)',mtc:'#085049'},
+  {title:'Hari Kedua',tagline:'Hari kedua lebih mudah dari hari pertama, janji.',mq:'Kebiasaan dibentuk dari pengulangan, bukan dari motivasi.',ms:'Kamu udah buktiin bisa melakukan ini kemarin. Sekarang lakukan lagi.',mbg:'var(--purple-p)',mbc:'rgba(124,107,234,0.2)',mtc:'#3d2ea0'},
+  {title:'Hari Ketiga',tagline:'Di titik ini tubuhmu mulai merasakan bedanya.',mq:'Tubuhmu sangat mengingat apa yang kamu berikan padanya.',ms:'Tiga hari konsisten itu udah luar biasa. Banyak orang menyerah di hari kedua.',mbg:'var(--green-p)',mbc:'rgba(67,197,158,0.2)',mtc:'#1a6e4e'},
+  {title:'Hari Keempat',tagline:'Setengah perjalanan sudah kamu lewati!',mq:'Sebelum menyerah, ingat kenapa kamu mulai.',ms:'Empat hari berturut-turut. Itu bukan keberuntungan &mdash; itu komitmen.',mbg:'var(--amber-p)',mbc:'rgba(245,166,35,0.25)',mtc:'#7a4f00'},
+  {title:'Hari Kelima',tagline:'Dua hari lagi menuju finish line!',mq:'Lima hari bukan waktu yang sebentar. Tubuhmu mulai mengingat kebiasaan baru ini.',ms:'Butuh 21 hari untuk membentuk kebiasaan. Kamu sudah hampir seperempatnya!',mbg:'var(--rose-p)',mbc:'rgba(240,98,146,0.2)',mtc:'#8b1a4a'},
+  {title:'Hari Keenam',tagline:'Satu hari lagi. Kamu hampir sampai!',mq:'Hari terakhir sebelum finish bisa jadi yang paling berat. Tapi juga yang paling berarti.',ms:'Kamu sudah buktikan konsistensi selama 5 hari. Satu lagi, terus tuntas.',mbg:'var(--purple-p)',mbc:'rgba(124,107,234,0.2)',mtc:'#3d2ea0'},
+  {title:'Hari Terakhir',tagline:'Ini dia &mdash; hari ketujuh yang kamu tunggu-tunggu!',mq:'Kamu sudah buktikan ke diri sendiri bahwa kamu bisa. Sekarang? Lanjutkan.',ms:'Tujuh hari ini bukan akhir. Ini permulaan dari kebiasaan hidup yang lebih sehat.',mbg:'var(--teal-p)',mbc:'rgba(10,168,145,0.2)',mtc:'#085049'}
+];
+
+var DAILY=[
+  {id:0,name:'Minum air putih minimal 8 gelas hari ini',hint:'Bawa tumbler ke sekolah. Setiap kali habis satu gelas, tandai di sini!',xp:'+10'},
+  {id:1,name:'Cek label gula total sebelum beli minuman kemasan',hint:'Cari tulisan "Gula Total" di belakang kemasan. Usahain di bawah 10 gram.',xp:'+10'},
+  {id:2,name:'Ganti minimal satu minuman manis dengan air putih atau teh tawar',hint:'Nggak perlu berhenti total. Kurangin satu aja dulu &mdash; itu udah keren.',xp:'+15'},
+  {id:3,name:'Sarapan hari ini tanpa minuman manis kemasan',hint:'Coba teh hangat tanpa gula, susu tawar, atau cukup air putih biasa.',xp:'+10'},
+  {id:4,name:'Baca atau cari satu fakta kesehatan baru hari ini',hint:'Dari Google, YouTube, atau ceritain ke teman apa yang kamu pelajari dari e-komik ini.',xp:'+5'},
+  {id:5,name:'Bergerak aktif minimal 15 menit hari ini',hint:'Jalan kaki, olahraga ringan, atau main bareng teman. Tubuh aktif = metabolisme lancar!',xp:'+10'},
+  {id:6,name:'Catat semua minuman yang kamu konsumsi hari ini',hint:'Di notes HP atau buku. Nulis itu bikin kamu lebih sadar sama apa yang masuk ke tubuhmu.',xp:'+15'}
+];
+
+var BONUS=[
+  {id:10,name:'Tiga hari berturut-turut tanpa beli minuman soda',hint:'Tiga hari aja. Kalau kamu berhasil minggu ini, itu udah pencapaian yang nyata.',xp:'+30'},
+  {id:11,name:'Bikin infused water sendiri di rumah',hint:'Irisan jeruk, stroberi, mentimun, atau daun mint. Enak, sehat, nol gula tambahan!',xp:'+20'},
+  {id:12,name:'Ajak satu anggota keluarga buat cek label minuman bareng',hint:'Biar orang di rumah juga ikut sadar. Ilmu yang disebarkan jadi dobel manfaatnya.',xp:'+20'},
+  {id:13,name:'Kurangi minuman berpemanis jadi maksimal 1 kali per hari selama seminggu penuh',hint:'Bukan berarti nggak boleh sama sekali. Tapi batasi supaya tubuhmu nggak kelebihan gula.',xp:'+40'},
+  {id:14,name:'Screenshot hasil kuis TTS dan tunjukkan ke guru atau teman',hint:'Pamer yang bermanfaat itu positif banget. Siapa tau mereka ikut tertarik belajar juga!',xp:'+15'}
+];
+
+var BADGES=[
+  {t:'Hari 1 Selesai!',m:'Langkah pertama selalu yang paling susah. Kamu berhasil!',s:'&#9733;'},
+  {t:'Dua Hari Berturut!',m:'Konsistensi sudah terlihat. Lanjutkan besok!',s:'&#9733; &#9733;'},
+  {t:'Tiga Hari Kuat!',m:'Tubuhmu mulai merasakan bedanya. Mantap!',s:'&#9733; &#9733; &#9733;'},
+  {t:'Setengah Jalan!',m:'Empat hari selesai. Separuh perjalanan sudah terlewati!',s:'&#9733; &#9733; &#9733;'},
+  {t:'Lima Hari Konsisten!',m:'Luar biasa! Dua hari lagi menuju finish!',s:'&#9733; &#9733; &#9733; &#9733;'},
+  {t:'Hampir Sampai!',m:'Enam hari kamu buktikan bisa. Satu lagi!',s:'&#9733; &#9733; &#9733; &#9733; &#9733;'},
+  {t:'Challenge Selesai!',m:'TUJUH HARI PENUH! Kamu resmi jadi Health Hero!',s:'&#9733; &#9733; &#9733; &#9733; &#9733;'}
+];
+
+var TMSGS=['Mantap! 8 gelas sehari, tubuhmu berterima kasih!','Keren! Sekarang kamu lebih cerdas dari 90% orang.','Yes! Satu langkah kecil yang berarti besar.','Sarapan sehat? Kamu luar biasa!','Ilmu baru unlocked! Terus kepo soal kesehatan.','Bergerak aktif itu investasi jangka panjang!','Nulis itu bikin sadar. Kamu udah selangkah lebih maju!'];
+var BMSGS=['Tiga hari tanpa soda? Kece banget!','Infused water sendiri! Kreatif dan sehat!','Keluargamu beruntung punya kamu!','Satu minggu tanpa kebablasan manis. Luar biasa!','Pamer yang positif itu keren!'];
+
+var cur=0;
+
+function kd(d){return'cgc_d'+d;}
+function kb(){return'cgc_bonus';}
+function ld(d){try{var r=localStorage.getItem(kd(d));return r?JSON.parse(r):{}}catch(e){return{};}}
+function sd(d,v){try{localStorage.setItem(kd(d),JSON.stringify(v));}catch(e){}}
+function lb(){try{var r=localStorage.getItem(kb());return r?JSON.parse(r):{}}catch(e){return{};}}
+function sb(v){try{localStorage.setItem(kb(),JSON.stringify(v));}catch(e){}}
+
+function cntD(d){var x=ld(d);return DAILY.filter(function(t){return x[t.id];}).length;}
+function cntB(){var x=lb();return BONUS.filter(function(t){return x[t.id];}).length;}
+function wkTotal(){var s=0;for(var i=0;i<7;i++)s+=cntD(i);return s;}
+function totAll(){return wkTotal()+cntB();}
+function streak(){var s=0;for(var i=0;i<7;i++){if(cntD(i)>0)s++;else if(s>0)break;}return s;}
+function bestD(){var b=0,bi=-1;for(var i=0;i<7;i++){var c=cntD(i);if(c>b){b=c;bi=i;}}return{c:b,i:bi};}
+
+function renderGrid(){
+  var g=document.getElementById('day-grid');g.innerHTML='';
+  for(var d=0;d<7;d++){
+    var done=cntD(d);var pct=Math.round(done/DAILY.length*100);
+    var btn=document.createElement('button');
+    btn.className='day-btn'+(d===cur?' active':done===DAILY.length?' full':done>0?' partial':'');
+    btn.innerHTML='<span class="day-abbr">'+DS[d]+'</span><span class="day-big">'+(d+1)+'</span><div class="day-mbar"><div class="day-mfill" style="width:'+pct+'%"></div></div>';
+    btn.setAttribute('data-d',d);
+    btn.addEventListener('click',function(){cur=parseInt(this.getAttribute('data-d'));renderAll();});
+    g.appendChild(btn);
+  }
+  document.getElementById('wk-total').textContent=wkTotal();
+}
+
+function renderToday(){
+  var info=DAYINFO[cur];
+  document.getElementById('tc-label').innerHTML='Hari '+(cur+1)+' &middot; '+DF[cur];
+  document.getElementById('tc-title').textContent=info.title;
+  document.getElementById('tc-tagline').innerHTML=info.tagline;
+  var done=cntD(cur);var tot=DAILY.length;var pct=Math.round(done/tot*100);
+  var C=144.5;
+  document.getElementById('ring-fg').style.strokeDashoffset=C-(C*done/tot);
+  document.getElementById('ring-num').textContent=done;
+  document.getElementById('bar-fill').style.width=pct+'%';
+  document.getElementById('bar-pct').textContent=pct+'%';
+}
+
+function renderMotive(){
+  var m=DAYINFO[cur];
+  var card=document.getElementById('motive');
+  card.style.background=m.mbg;card.style.borderColor=m.mbc;card.style.color=m.mtc;
+  document.getElementById('mot-tag').textContent='Motivasi Hari '+(cur+1);
+  document.getElementById('mot-q').innerHTML=m.mq;
+  document.getElementById('mot-s').innerHTML=m.ms;
+}
+
+function renderDaily(){
+  var box=document.getElementById('daily-box');box.innerHTML='';
+  var data=ld(cur);var dc=0;
+  DAILY.forEach(function(t){
+    var isDone=!!data[t.id];if(isDone)dc++;
+    var row=document.createElement('div');
+    row.className='task-r'+(isDone?' done':'');row.setAttribute('data-tid',t.id);
+    row.innerHTML='<div class="tcb'+(isDone?' ct':'')+'"><svg class="ck" width="12" height="12" viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="task-body"><div class="task-nm">'+t.name+'</div><div class="task-ht">'+t.hint+'</div></div><div class="task-xp">'+t.xp+' poin</div>';
+    row.addEventListener('click',function(){togD(parseInt(this.getAttribute('data-tid')));});
+    box.appendChild(row);
+  });
+  document.getElementById('daily-bdg').textContent=dc+' / '+DAILY.length;
+}
+
+function renderBonus(){
+  var box=document.getElementById('bonus-box');box.innerHTML='';
+  var data=lb();var bc=0;
+  BONUS.forEach(function(t){
+    var isDone=!!data[t.id];if(isDone)bc++;
+    var row=document.createElement('div');
+    row.className='task-r'+(isDone?' done':'');row.setAttribute('data-bid',t.id);
+    row.innerHTML='<div class="tcb'+(isDone?' ca':'')+'"><svg class="ck" width="12" height="12" viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="task-body"><div class="task-nm">'+t.name+'</div><div class="task-ht">'+t.hint+'</div></div><div class="task-xp" style="background:var(--amber-p);color:#b07a00">'+t.xp+' poin</div>';
+    row.addEventListener('click',function(){togB(parseInt(this.getAttribute('data-bid')));});
+    box.appendChild(row);
+  });
+  document.getElementById('bonus-bdg').textContent=bc+' / '+BONUS.length;
+}
+
+function renderBadge(){
+  var done=cntD(cur);var wrap=document.getElementById('badge-wrap');
+  if(done===DAILY.length){
+    var bd=BADGES[cur];
+    document.getElementById('bdg-stars').innerHTML=bd.s;
+    document.getElementById('bdg-ttl').textContent=bd.t;
+    document.getElementById('bdg-msg').textContent=bd.m;
+    wrap.classList.add('on');
+  }else{wrap.classList.remove('on');}
+}
+
+function renderStats(){
+  var str=streak();var tot=totAll();var bd=bestD();
+  document.getElementById('s-str').textContent=str;
+  document.getElementById('s-strsub').textContent=str>0?(str===7?'Sempurna!':'Pertahankan!'):'Mulai hari ini';
+  document.getElementById('s-tot').textContent=tot;
+  document.getElementById('s-best').textContent=bd.c;
+  document.getElementById('s-bestsub').textContent=bd.i>=0?'Hari '+(bd.i+1)+' ('+bd.c+'/'+DAILY.length+')':'Belum ada';
+}
+
+function renderHeat(){
+  var hm=document.getElementById('heatmap');hm.innerHTML='';
+  for(var d=0;d<7;d++){
+    var done=cntD(d);var pct=done/DAILY.length;
+    var lvl=pct>=1?4:pct>=0.75?3:pct>=0.5?2:pct>0?1:0;
+    var cell=document.createElement('div');
+    cell.className='hc hc'+lvl;
+    cell.innerHTML='<span class="hcd">'+DS[d]+'</span><span class="hcn">'+(d+1)+'</span>';
+    var dd=d;cell.addEventListener('click',function(){cur=dd;renderAll();});
+    hm.appendChild(cell);
+  }
+}
+
+function renderAll(){
+  renderGrid();renderToday();renderMotive();renderDaily();renderBonus();renderBadge();renderStats();renderHeat();
+}
+
+function togD(tid){
+  var data=ld(cur);var was=!!data[tid];data[tid]=!was;sd(cur,data);
+  if(!was){var idx=DAILY.findIndex(function(t){return t.id===tid;});showToast(TMSGS[idx]||'Selesai!');}
+  renderAll();
+}
+function togB(bid){
+  var data=lb();var was=!!data[bid];data[bid]=!was;sb(data);
+  if(!was){var idx=BONUS.findIndex(function(t){return t.id===bid;});showToast(BMSGS[idx]||'Bonus unlocked!');}
+  renderAll();
+}
+
+function showToast(msg){
+  var t=document.getElementById('toast');t.textContent=msg;t.classList.add('up');
+  setTimeout(function(){t.classList.remove('up');},3000);
+}
+
+function doReset(){
+  if(!confirm('Hapus semua data dan mulai dari awal?'))return;
+  for(var d=0;d<7;d++){try{localStorage.removeItem(kd(d));}catch(e){}}
+  try{localStorage.removeItem(kb());}catch(e){}
+  cur=0;renderAll();showToast('Data dihapus. Semangat mulai lagi!');
+}
+
+renderAll();
+</script>
+</body>
+</html>
